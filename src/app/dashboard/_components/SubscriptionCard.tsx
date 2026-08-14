@@ -1,26 +1,37 @@
 'use client'
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 
 type Props = {
-  profileId: string
   initialIsSubscribed: boolean
 }
 
-export default function SubscriptionCard({ profileId, initialIsSubscribed }: Props) {
-  const supabase = createClient()
+export default function SubscriptionCard({ initialIsSubscribed }: Props) {
   const [isSubscribed, setIsSubscribed] = useState(initialIsSubscribed)
   const [loading, setLoading] = useState(false)
 
-  async function handleSubscribe() {
+  async function updateSubscription(next: boolean) {
     setLoading(true)
-    const next = !isSubscribed
-    const { error } = await supabase
-      .from('profiles')
-      .update({ is_subscribed: next })
-      .eq('id', profileId)
-    if (!error) setIsSubscribed(next)
+    const res = await fetch('/api/subscription', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscribed: next }),
+    })
+    if (res.ok) {
+      setIsSubscribed(next)
+    } else {
+      alert(next ? '加入に失敗しました。もう一度お試しください。' : '解除に失敗しました。もう一度お試しください。')
+    }
     setLoading(false)
+  }
+
+  function handleClick() {
+    if (isSubscribed) {
+      if (confirm('サブスクリプションを解除しますか？セラピスト一覧から掲載が外れます。')) {
+        updateSubscription(false)
+      }
+    } else {
+      updateSubscription(true)
+    }
   }
 
   return (
@@ -44,7 +55,7 @@ export default function SubscriptionCard({ profileId, initialIsSubscribed }: Pro
       </div>
 
       <button
-        onClick={handleSubscribe}
+        onClick={handleClick}
         disabled={loading}
         className={`w-full py-2.5 rounded-lg text-sm font-medium transition-colors ${
           isSubscribed
@@ -55,7 +66,7 @@ export default function SubscriptionCard({ profileId, initialIsSubscribed }: Pro
         {loading
           ? '処理中...'
           : isSubscribed
-          ? '掲載を停止する'
+          ? 'サブスクリプションを解除する'
           : 'サブスクリプションに加入する'}
       </button>
     </div>

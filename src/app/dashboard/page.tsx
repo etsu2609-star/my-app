@@ -45,7 +45,7 @@ export default async function DashboardPage() {
         <h1 className="text-2xl font-medium mb-1">プロフィール編集</h1>
         <p className="text-gray-500 text-sm">公開ページに表示される情報を編集できます</p>
       </div>
-      <SubscriptionCard profileId={profile!.id} initialIsSubscribed={profile!.is_subscribed} />
+      <SubscriptionCard initialIsSubscribed={profile!.is_subscribed} />
       {profile!.is_subscribed && (
         <PublicToggle profileId={profile!.id} initialIsPublic={profile!.is_public} />
       )}
