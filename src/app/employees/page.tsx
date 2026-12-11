@@ -43,7 +43,7 @@ export default async function EmployeesPage({ searchParams }: Props) {
           .select('profile_id')
           .eq('tag_id', tagId)
 
-        const ids = (pts ?? []).map((pt: any) => pt.profile_id)
+        const ids = (pts ?? []).map((pt: { profile_id: string }) => pt.profile_id)
 
         if (candidateIds === null) {
           candidateIds = ids
@@ -71,10 +71,12 @@ export default async function EmployeesPage({ searchParams }: Props) {
       .eq('is_public', true)
       .order('display_name')
 
-    if (q) {
+    // .or() のフィルタ構文を壊す文字（, ( ) など）は検索語から除く
+    const keyword = q?.replace(/[,()*%\\:"]/g, ' ').trim()
+    if (keyword) {
       query = query.or(
-  `display_name.ilike.%${q}%,job_title.ilike.%${q}%,bio.ilike.%${q}%,region.ilike.%${q}%`
-)
+        `display_name.ilike.%${keyword}%,job_title.ilike.%${keyword}%,bio.ilike.%${keyword}%,region.ilike.%${keyword}%`
+      )
     }
 
     if (filteredIds !== null) {
