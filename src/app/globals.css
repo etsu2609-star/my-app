@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #faf7f2;
+  --foreground: #2b241d;
 }
 
 @theme inline {
@@ -10,17 +11,48 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
+  --font-serif: var(--font-fraunces);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* 暖色系ニュートラル（既定のグレースケールを上書き） */
+  --color-gray-50: oklch(98.5% 0.001 106.423);
+  --color-gray-100: oklch(97% 0.001 106.424);
+  --color-gray-200: oklch(92.3% 0.003 48.717);
+  --color-gray-300: oklch(86.9% 0.005 56.366);
+  --color-gray-400: oklch(70.9% 0.01 56.259);
+  --color-gray-500: oklch(55.3% 0.013 58.071);
+  --color-gray-600: oklch(44.4% 0.011 73.639);
+  --color-gray-700: oklch(37.4% 0.01 67.558);
+  --color-gray-800: oklch(26.8% 0.007 34.298);
+  --color-gray-900: oklch(21.6% 0.006 56.043);
+  --color-gray-950: oklch(14.7% 0.004 49.25);
+
+  --color-black: oklch(14.7% 0.004 49.25);
+  --color-white: #fffdfb;
+
+  /* ブランドアクセント：テラコッタ */
+  --color-accent-50: #fbf1ea;
+  --color-accent-100: #f5dfce;
+  --color-accent-200: #e9c0a0;
+  --color-accent-300: #da9e71;
+  --color-accent-400: #c87f4f;
+  --color-accent-500: #b3663a;
+  --color-accent-600: #96522e;
+  --color-accent-700: #794123;
+  --color-accent-800: #5f331c;
+  --color-accent-900: #4a2916;
+  --color-accent-950: #2e1a0e;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif), var(--font-sans), sans-serif;
+  letter-spacing: -0.01em;
+}
+

@@ -2,19 +2,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
-type Props = {
-  initialCount: number
-  userId: string
-  role: string
-}
-
-export default function UnreadBadge({ initialCount, userId, role }: Props) {
+// Realtimeで新着メッセージを購読し未読数を返すフック（購読は1箇所でのみ呼び出すこと）
+export function useUnreadCount(initialCount: number, userId: string) {
   const [count, setCount] = useState(initialCount)
   const supabase = createClient()
   const viewingThreadId = useRef<string | null>(null)
 
-  // Realtimeで新着メッセージを購読（現在表示中のスレッドは除外）
   useEffect(() => {
+    if (!userId) return
+
     const channel = supabase
       .channel('unread-messages')
       .on(
@@ -50,6 +46,14 @@ export default function UnreadBadge({ initialCount, userId, role }: Props) {
     }
   }, [])
 
+  return count
+}
+
+type Props = {
+  count: number
+}
+
+export default function UnreadBadge({ count }: Props) {
   if (count === 0) return null
 
   return (
