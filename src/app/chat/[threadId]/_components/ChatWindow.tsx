@@ -115,7 +115,7 @@ useEffect(() => {
   let loaded = 0
   const total = images.length
 
-  function onLoad() {
+  const onLoad = () => {
     loaded++
     if (loaded >= total) {
       el.scrollIntoView({ behavior: 'smooth' })

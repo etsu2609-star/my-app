@@ -20,6 +20,13 @@ export type Profile = {
   created_at: string
 }
 
+export type Message = {
+  id: string
+  sender_id: string
+  body: string
+  created_at: string
+}
+
 export type Menu = {
   id: string
   employee_id: string

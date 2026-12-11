@@ -18,7 +18,7 @@ export async function getUnreadCount(userId: string, role: string) {
 
   // 各スレッドで自分の last_read_at 以降の相手のメッセージ数を合計
   let total = 0
-  for (const thread of threads) {
+  for (const thread of threads as Array<{ id: string } & Record<string, string | null>>) {
     const lastRead = thread[lastReadColumn] ?? new Date(0).toISOString()
     const { count } = await supabase
       .from('messages')

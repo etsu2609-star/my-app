@@ -20,6 +20,7 @@ export default function NameForm({ profile, email }: Props) {
     region: profile.region,
     age: profile.age?.toString() ?? '',
     jobTitle: profile.job_title,
+    gender: profile.gender ?? '',
   })
   const [loading, setLoading] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -48,6 +49,7 @@ export default function NameForm({ profile, email }: Props) {
         region: fields.region,
         age: fields.age ? parseInt(fields.age) : null,
         job_title: fields.jobTitle,
+        gender: fields.gender,
       })
       .eq('id', profile.id)
 
@@ -88,7 +90,10 @@ export default function NameForm({ profile, email }: Props) {
         phone={fields.phone}
         jobTitle={fields.jobTitle}
         email={email}
+        gender={fields.gender}
+        therapistYears=""
         showJobTitle={false}
+        showTherapistFields={false}
         onChange={handleFieldChange}
       />
 

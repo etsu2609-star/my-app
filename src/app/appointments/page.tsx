@@ -2,6 +2,25 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import AppointmentList from './_components/AppointmentList'
 
+// Supabaseの埋め込み結果は配列として型推論されるため、1件のオブジェクトにそろえる
+function single<T>(value: T | T[] | null): T | null {
+  return Array.isArray(value) ? value[0] ?? null : value
+}
+
+type Row = {
+  id: string
+  starts_at: string
+  ends_at: string
+  status: 'pending' | 'confirmed' | 'cancelled'
+  note: string
+  employee: { display_name: string; job_title: string } | { display_name: string; job_title: string }[] | null
+  user: { display_name: string } | { display_name: string }[] | null
+}
+
+function normalize(rows: Row[] | null) {
+  return (rows ?? []).map((r) => ({ ...r, employee: single(r.employee), user: single(r.user) }))
+}
+
 export default async function AppointmentsPage() {
   const supabase = await createClient()
 
@@ -46,8 +65,8 @@ export default async function AppointmentsPage() {
     <main className="max-w-2xl mx-auto px-6 py-16">
       <h1 className="text-2xl font-medium mb-10">予約</h1>
       <AppointmentList
-        upcoming={upcoming ?? []}
-        archived={archived ?? []}
+        upcoming={normalize(upcoming as Row[] | null)}
+        archived={normalize(archived as Row[] | null)}
         role={profile?.role ?? 'user'}
       />
     </main>
