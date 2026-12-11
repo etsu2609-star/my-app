@@ -4,16 +4,20 @@ import SubscriptionCard from './_components/SubscriptionCard'
 import PublicToggle from './_components/PublicToggle'
 import MenuEditor from './_components/MenuEditor'
 import TagEditor from './_components/TagEditor'
+import { syncExpiredSubscription } from '@/lib/subscription'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  const { data: profile } = await supabase
+  const { data: rawProfile } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', user!.id)
     .single()
+
+  // Webhookを取りこぼして期限切れのまま残っているサブスクをここで同期する
+  const profile = rawProfile && await syncExpiredSubscription(rawProfile)
 
   const { data: email } = await supabase.rpc('get_my_email')
 
@@ -45,7 +49,11 @@ export default async function DashboardPage() {
         <h1 className="text-2xl font-medium mb-1">プロフィール編集</h1>
         <p className="text-gray-500 text-sm">公開ページに表示される情報を編集できます</p>
       </div>
-      <SubscriptionCard initialIsSubscribed={profile!.is_subscribed} />
+      <SubscriptionCard
+        initialIsSubscribed={profile!.is_subscribed}
+        initialCancelAtPeriodEnd={profile!.subscription_cancel_at_period_end}
+        currentPeriodEnd={profile!.subscription_current_period_end}
+      />
       {profile!.is_subscribed && (
         <PublicToggle profileId={profile!.id} initialIsPublic={profile!.is_public} />
       )}

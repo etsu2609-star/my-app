@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import SearchBar from './_components/SearchBar'
 import type { Profile } from '@/types'
+import { isSubscriptionActive } from '@/lib/subscription'
 
 export const revalidate = 60
 
@@ -81,7 +82,8 @@ export default async function EmployeesPage({ searchParams }: Props) {
     }
 
     const { data } = await query
-    employees = data ?? []
+    // Webhook未達でis_subscribedが残っていても、解約予定で期間終了済みなら掲載しない
+    employees = (data ?? []).filter(isSubscriptionActive)
   }
 
   // 全タグ一覧

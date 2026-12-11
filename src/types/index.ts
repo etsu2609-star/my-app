@@ -8,6 +8,10 @@ export type Profile = {
   job_title: string
   is_public: boolean
   is_subscribed: boolean
+  stripe_customer_id: string | null
+  stripe_subscription_id: string | null
+  subscription_cancel_at_period_end: boolean
+  subscription_current_period_end: string | null
   region: string
   age: number | null
   phone: string
