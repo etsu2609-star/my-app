@@ -163,54 +163,59 @@ useEffect(() => {
 }, [])
 
   return (
-    <div className="flex flex-col h-[calc(100vh-57px)] max-w-2xl mx-auto">
-      {/* ヘッダー */}
-<header className="flex items-center gap-3 px-6 py-4 border-b shrink-0">
-  <Link
-    href={
-      otherProfile.role === 'employee'
-        ? `/employees/${otherProfile.id}`
-        : `/users/${otherProfile.id}`
-    }
-    className="flex items-center gap-3 hover:opacity-70 transition"
-  >
-    <div className="relative w-10 h-10 rounded-full overflow-hidden bg-gray-100">
-      {otherProfile.avatar_url ? (
-        <Image
-          src={otherProfile.avatar_url}
-          alt={otherProfile.display_name}
-          fill
-          className="object-cover"
-        />
-      ) : (
-        <div className="w-full h-full flex items-center justify-center text-gray-400">
-          {otherProfile.display_name[0]}
+    <div className="h-[calc(100vh-57px)] bg-gray-200 flex flex-col">
+      <div className="flex flex-col flex-1 min-h-0 max-w-2xl w-full mx-auto sm:px-6 sm:py-6">
+        <div className="flex flex-col flex-1 min-h-0 bg-background sm:rounded-2xl shadow-sm overflow-hidden">
+          {/* ヘッダー */}
+          <header className="flex items-center gap-3 px-6 py-4 border-b shrink-0">
+            <Link
+              href={
+                otherProfile.role === 'employee'
+                  ? `/employees/${otherProfile.id}`
+                  : `/users/${otherProfile.id}`
+              }
+              className="flex items-center gap-3 hover:opacity-70 transition"
+            >
+              <div className="relative w-10 h-10 rounded-full overflow-hidden bg-gray-100">
+                {otherProfile.avatar_url ? (
+                  <Image
+                    src={otherProfile.avatar_url}
+                    alt={otherProfile.display_name}
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-gray-400">
+                    {otherProfile.display_name[0]}
+                  </div>
+                )}
+              </div>
+              <div>
+                <p className="font-medium text-sm">{otherProfile.display_name}</p>
+                {otherProfile.job_title && (
+                  <p className="text-xs text-gray-500">{otherProfile.job_title}</p>
+                )}
+              </div>
+            </Link>
+          </header>
+
+          {/* メッセージ一覧 */}
+          <div className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-3">
+            {messages.map((msg, index) => (
+              <MessageBubble
+                key={msg.id}
+                message={msg}
+                isMine={msg.sender_id === currentUserId}
+                isLatest={index === messages.length - 1}
+              />
+            ))}
+            <div ref={bottomRef} />
+          </div>
+
+          {/* 入力欄 */}
+          <ChatInput onSend={sendMessage} currentUserId={currentUserId} />
         </div>
-      )}
-    </div>
-    <div>
-      <p className="font-medium text-sm">{otherProfile.display_name}</p>
-      {otherProfile.job_title && (
-        <p className="text-xs text-gray-500">{otherProfile.job_title}</p>
-      )}
-    </div>
-  </Link>
-</header>
-
-      {/* メッセージ一覧 */}
-      <div className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-3">
-        {messages.map((msg) => (
-          <MessageBubble
-            key={msg.id}
-            message={msg}
-            isMine={msg.sender_id === currentUserId}
-          />
-        ))}
-        <div ref={bottomRef} />
       </div>
-
-      {/* 入力欄 */}
-      <ChatInput onSend={sendMessage} currentUserId={currentUserId} />
     </div>
   )
 }

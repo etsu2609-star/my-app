@@ -6,13 +6,14 @@ import type { Message } from '@/types'
 type Props = {
   message: Message
   isMine: boolean
+  isLatest: boolean
 }
 
 function isImageUrl(text: string) {
   return text.startsWith('https://') && /\.(jpg|jpeg|png|gif|webp)$/i.test(text)
 }
 
-export default function MessageBubble({ message, isMine }: Props) {
+export default function MessageBubble({ message, isMine, isLatest }: Props) {
   const [time, setTime] = useState('')
   const [lightbox, setLightbox] = useState(false)
 
@@ -56,14 +57,14 @@ export default function MessageBubble({ message, isMine }: Props) {
           <div
             className={`max-w-xs px-4 py-2 rounded-2xl text-sm leading-relaxed ${
               isMine
-                ? 'bg-black text-white rounded-br-sm'
+                ? 'bg-accent-600 text-white rounded-br-sm'
                 : 'bg-gray-100 text-gray-900 rounded-bl-sm'
             }`}
           >
             {message.body}
           </div>
         )}
-        <span className="text-xs text-gray-400">{time}</span>
+        {isLatest && <span className="text-xs text-gray-400">{time}</span>}
       </div>
 
       {/* ライトボックス */}
