@@ -1,0 +1,41 @@
+# Supabase 無料プランの自動一時停止（7日間アクティビティなし）を防ぐため、
+# 3日ごとに tags テーブルへ軽いクエリを送る。
+#
+# 事前準備: GitHub リポジトリの Settings → Secrets and variables → Actions に登録
+#   SUPABASE_URL       … .env.local の NEXT_PUBLIC_SUPABASE_URL と同じ値
+#   SUPABASE_ANON_KEY  … .env.local の NEXT_PUBLIC_SUPABASE_ANON_KEY と同じ値
+#
+# 注意: リポジトリに60日間コミットがないと GitHub が schedule を自動で無効化する。
+#       無効化の通知が来たら Actions タブから再度有効にすること。
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "0 3 */3 * *" # 3日ごと 03:00 UTC（日本時間 12:00）
+  workflow_dispatch: # Actions タブから手動実行もできる
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Secrets SUPABASE_URL / SUPABASE_ANON_KEY が未設定です"
+            exit 1
+          fi
+          status=$(curl -s -o response.json -w "%{http_code}" \
+            --retry 3 --retry-delay 10 \
+            "$SUPABASE_URL/rest/v1/tags?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "HTTP $status"
+          cat response.json; echo
+          if [ "$status" -ne 200 ]; then
+            echo "::error::Supabase への問い合わせに失敗しました (HTTP $status)"
+            exit 1
+          fi
