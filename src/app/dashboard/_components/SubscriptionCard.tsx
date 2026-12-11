@@ -15,30 +15,33 @@ export default function SubscriptionCard({
   const [isSubscribed, setIsSubscribed] = useState(initialIsSubscribed)
   const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(initialCancelAtPeriodEnd)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   async function startCheckout() {
     setLoading(true)
-    const res = await fetch('/api/subscription/checkout', { method: 'POST' })
-    if (res.ok) {
+    setError('')
+    const res = await fetch('/api/subscription/checkout', { method: 'POST' }).catch(() => null)
+    if (res?.ok) {
       const { url } = await res.json()
       window.location.href = url
       return
     }
-    alert('加入に失敗しました。もう一度お試しください。')
+    setError('加入に失敗しました。もう一度お試しください。')
     setLoading(false)
   }
 
   async function updateCancelAtPeriodEnd(next: boolean) {
     setLoading(true)
+    setError('')
     const res = await fetch('/api/subscription/cancel', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cancelAtPeriodEnd: next }),
-    })
-    if (res.ok) {
+    }).catch(() => null)
+    if (res?.ok) {
       setCancelAtPeriodEnd(next)
     } else {
-      alert(next ? '解除に失敗しました。もう一度お試しください。' : '解約の取り消しに失敗しました。もう一度お試しください。')
+      setError(next ? '解除に失敗しました。もう一度お試しください。' : '解約の取り消しに失敗しました。もう一度お試しください。')
     }
     setLoading(false)
   }
@@ -81,6 +84,10 @@ export default function SubscriptionCard({
           {isSubscribed ? '掲載中' : '未加入'}
         </span>
       </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-600">{error}</p>
+      )}
 
       {!isSubscribed && (
         <button
