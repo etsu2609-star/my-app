@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import AvatarUpload from '@/components/AvatarUpload'
+import BannerUpload from '@/components/BannerUpload'
 import ProfileFields from '@/components/ProfileFields'
 import type { Profile } from '@/types'
 
@@ -16,6 +17,7 @@ export default function ProfileForm({ profile, email }: Props) {
   const [displayName, setDisplayName] = useState(profile.display_name)
   const [bio, setBio] = useState(profile.bio)
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url)
+  const [bannerUrl, setBannerUrl] = useState(profile.banner_url ?? '')
   const [fields, setFields] = useState({
   phone: profile.phone,
   region: profile.region,
@@ -48,6 +50,7 @@ export default function ProfileForm({ profile, email }: Props) {
     display_name: displayName,
     bio,
     avatar_url: avatarUrl,
+    banner_url: bannerUrl,
     phone: fields.phone,
     region: fields.region,
     age: fields.age ? parseInt(fields.age) : null,
@@ -69,6 +72,12 @@ export default function ProfileForm({ profile, email }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <BannerUpload
+        profileId={profile.id}
+        currentUrl={bannerUrl}
+        onUpload={setBannerUrl}
+      />
+
       <AvatarUpload
         profileId={profile.id}
         currentUrl={avatarUrl}
@@ -83,7 +92,7 @@ export default function ProfileForm({ profile, email }: Props) {
           required
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
-          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300"
+          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400"
           placeholder="山田 太郎"
         />
       </div>
@@ -95,7 +104,7 @@ export default function ProfileForm({ profile, email }: Props) {
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           rows={5}
-          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300 resize-none"
+          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400 resize-none"
           placeholder="自己紹介文を入力してください"
         />
       </div>
@@ -118,7 +127,7 @@ export default function ProfileForm({ profile, email }: Props) {
       <button
         type="submit"
         disabled={loading}
-        className="py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 disabled:opacity-30 transition"
+        className="py-3 bg-accent-600 text-white rounded-xl font-medium hover:bg-accent-700 disabled:opacity-30 transition"
       >
         {loading ? '保存中...' : saved ? '保存しました ✓' : '保存する'}
       </button>

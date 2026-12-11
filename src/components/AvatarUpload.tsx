@@ -36,7 +36,8 @@ export default function AvatarUpload({ profileId, currentUrl, onUpload }: Props)
     }
 
     const { data } = supabase.storage.from('avatars').getPublicUrl(path)
-    onUpload(data.publicUrl)
+    // ファイル名が同じだとブラウザ/CDNに古い画像がキャッシュされ続けるため、更新のたびにURLを変える
+    onUpload(`${data.publicUrl}?t=${Date.now()}`)
     setUploading(false)
   }
 

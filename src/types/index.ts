@@ -4,6 +4,7 @@ export type Profile = {
   display_name: string
   bio: string
   avatar_url: string
+  banner_url: string
   job_title: string
   is_public: boolean
   is_subscribed: boolean
