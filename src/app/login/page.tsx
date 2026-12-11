@@ -1,19 +1,25 @@
 'use client'
-import { useState } from 'react'
+import { use, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
 type Mode = 'login' | 'signup'
 
-export default function LoginPage() {
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
   const supabase = createClient()
   const router = useRouter()
+  // /recruit などから ?mode=signup&role=employee で初期状態を指定できる
+  const query = use(searchParams)
 
-  const [mode, setMode] = useState<Mode>('login')
+  const [mode, setMode] = useState<Mode>(query.mode === 'signup' ? 'signup' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [role, setRole] = useState<'user' | 'employee'>('user')
+  const [role, setRole] = useState<'user' | 'employee'>(query.role === 'employee' ? 'employee' : 'user')
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -81,7 +87,7 @@ export default function LoginPage() {
               key={m}
               onClick={() => { setMode(m); setError(''); setAgreed(false) }}
               className={`flex-1 py-2 transition ${
-                mode === m ? 'bg-black text-white' : 'hover:bg-gray-50'
+                mode === m ? 'bg-accent-600 text-white' : 'hover:bg-gray-50'
               }`}
             >
               {m === 'login' ? 'ログイン' : '新規登録'}
@@ -99,7 +105,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300"
+              className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400"
               placeholder="you@example.com"
             />
           </div>
@@ -113,7 +119,7 @@ export default function LoginPage() {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300"
+              className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400"
               placeholder="8文字以上"
             />
           </div>
@@ -189,7 +195,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading || (mode === 'signup' && !agreed)}
-            className="py-2.5 bg-black text-white rounded-lg text-sm font-medium hover:bg-gray-800 disabled:opacity-40 transition"
+            className="py-2.5 bg-accent-600 text-white rounded-lg text-sm font-medium hover:bg-accent-700 disabled:opacity-40 transition"
           >
             {loading ? '処理中...' : mode === 'login' ? 'ログイン' : '登録する'}
           </button>
