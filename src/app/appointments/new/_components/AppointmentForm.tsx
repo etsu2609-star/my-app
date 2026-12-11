@@ -1,45 +1,44 @@
 'use client'
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { CLOSE_HOUR, NOTE_MAX_LENGTH, OPEN_HOUR, SLOT_MINUTES, overlaps } from '@/lib/appointments'
 
 type Slot = { starts_at: string; ends_at: string }
 
 type Props = {
   employeeId: string
-  currentUserId: string
   existingSlots: Slot[]
 }
 
-// 30分刻みの時間帯を生成
+// 30分刻みの時間帯を生成（日本時間）
 function generateTimeSlots() {
   const slots = []
-  for (let h = 9; h < 18; h++) {
-    slots.push(`${String(h).padStart(2, '0')}:00`)
-    slots.push(`${String(h).padStart(2, '0')}:30`)
+  for (let m = OPEN_HOUR * 60; m + SLOT_MINUTES <= CLOSE_HOUR * 60; m += SLOT_MINUTES) {
+    slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
   }
   return slots
 }
 
-function isSlotTaken(date: string, time: string, existingSlots: Slot[]) {
+// 日付と時刻を日本時間として解釈する（端末のタイムゾーンに左右されないように）
+function toJstDate(date: string, time: string) {
+  return new Date(`${date}T${time}:00+09:00`)
+}
+
+function isSlotUnavailable(date: string, time: string, existingSlots: Slot[]) {
   if (!date || !time) return false
-  const start = new Date(`${date}T${time}:00`)
-  const end = new Date(start.getTime() + 30 * 60 * 1000)
-  return existingSlots.some((s) => {
-    const es = new Date(s.starts_at)
-    const ee = new Date(s.ends_at)
-    return start < ee && end > es
-  })
+  const start = toJstDate(date, time)
+  if (start.getTime() <= Date.now()) return true
+  const end = new Date(start.getTime() + SLOT_MINUTES * 60 * 1000)
+  return existingSlots.some((s) => overlaps({ starts_at: start, ends_at: end }, s))
 }
 
-// 今日以降の日付のみ選択可（input[type=date]のmin用）
+// 今日以降の日付のみ選択可（input[type=date]のmin用、日本時間の今日）
 function todayString() {
-  return new Date().toISOString().split('T')[0]
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' })
 }
 
-export default function AppointmentForm({ employeeId, currentUserId, existingSlots }: Props) {
+export default function AppointmentForm({ employeeId, existingSlots }: Props) {
   const router = useRouter()
-  const supabase = createClient()
 
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
@@ -55,21 +54,24 @@ export default function AppointmentForm({ employeeId, currentUserId, existingSlo
     setError('')
     setLoading(true)
 
-    const startsAt = new Date(`${date}T${time}:00`)
-    const endsAt = new Date(startsAt.getTime() + 30 * 60 * 1000)
+    const res = await fetch('/api/appointments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        employeeId,
+        startsAt: toJstDate(date, time).toISOString(),
+        note,
+      }),
+    }).catch(() => null)
 
-    const { error: err } = await supabase.from('appointments').insert({
-      employee_id: employeeId,
-      user_id: currentUserId,
-      starts_at: startsAt.toISOString(),
-      ends_at: endsAt.toISOString(),
-      note,
-      status: 'pending',
-    })
-
-    if (err) {
-      setError('予約の作成に失敗しました。もう一度お試しください。')
+    if (!res?.ok) {
+      const data = await res?.json().catch(() => null)
+      setError(data?.error ?? '予約の作成に失敗しました。もう一度お試しください。')
       setLoading(false)
+      if (res?.status === 409) {
+        setTime('')
+        router.refresh() // 埋まった枠を反映する
+      }
       return
     }
 
@@ -98,7 +100,7 @@ export default function AppointmentForm({ employeeId, currentUserId, existingSlo
           <label className="text-sm text-gray-600">時間（30分単位）</label>
           <div className="grid grid-cols-4 gap-2">
             {timeSlots.map((slot) => {
-              const taken = isSlotTaken(date, slot, existingSlots)
+              const taken = isSlotUnavailable(date, slot, existingSlots)
               const selected = time === slot
               return (
                 <button
@@ -129,6 +131,7 @@ export default function AppointmentForm({ employeeId, currentUserId, existingSlo
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={3}
+          maxLength={NOTE_MAX_LENGTH}
           placeholder="相談内容など"
           className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400 resize-none"
         />

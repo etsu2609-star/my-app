@@ -1,6 +1,5 @@
 'use client'
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 
 type Appointment = {
   id: string
@@ -31,24 +30,28 @@ const statusColor: Record<string, string> = {
 }
 
 export default function AppointmentList({ upcoming, archived, role }: Props) {
-  const supabase = createClient()
   const [upcomingItems, setUpcomingItems] = useState<Appointment[]>(upcoming)
   const [showArchive, setShowArchive] = useState(false)
+  const [error, setError] = useState('')
+  const [busyId, setBusyId] = useState<string | null>(null)
 
   async function updateStatus(id: string, status: 'confirmed' | 'cancelled') {
-    const { error } = await supabase
-      .from('appointments')
-      .update({ status })
-      .eq('id', id)
+    setError('')
+    setBusyId(id)
+    const res = await fetch('/api/appointments/status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appointmentId: id, status }),
+    }).catch(() => null)
+    setBusyId(null)
 
-    if (error) return
-
-    if (status === 'confirmed') {
-      await fetch('/api/appointments/confirm', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ appointmentId: id }),
-      })
+    if (!res?.ok) {
+      setError(
+        res?.status === 409
+          ? 'この予約はすでに処理されています。ページを再読み込みしてください。'
+          : '予約の更新に失敗しました。もう一度お試しください。'
+      )
+      return
     }
 
     setUpcomingItems((prev) =>
@@ -58,6 +61,12 @@ export default function AppointmentList({ upcoming, archived, role }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
+
+      {error && (
+        <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-3">
+          {error}
+        </p>
+      )}
 
       {/* タブ切り替え（モバイル） */}
       <div className="flex sm:hidden rounded-lg border overflow-hidden text-sm">
@@ -96,6 +105,7 @@ export default function AppointmentList({ upcoming, archived, role }: Props) {
                   apt={apt}
                   role={role}
                   onUpdateStatus={updateStatus}
+                  busy={busyId === apt.id}
                 />
               ))}
             </div>
@@ -117,6 +127,7 @@ export default function AppointmentList({ upcoming, archived, role }: Props) {
                   apt={apt}
                   role={role}
                   onUpdateStatus={updateStatus}
+                  busy={busyId === apt.id}
                   isArchived
                 />
               ))}
@@ -139,6 +150,7 @@ export default function AppointmentList({ upcoming, archived, role }: Props) {
                     apt={apt}
                     role={role}
                     onUpdateStatus={updateStatus}
+                  busy={busyId === apt.id}
                   />
                 ))}
               </div>
@@ -156,6 +168,7 @@ export default function AppointmentList({ upcoming, archived, role }: Props) {
                     apt={apt}
                     role={role}
                     onUpdateStatus={updateStatus}
+                  busy={busyId === apt.id}
                     isArchived
                   />
                 ))}
@@ -169,12 +182,13 @@ export default function AppointmentList({ upcoming, archived, role }: Props) {
 }
 
 function AppointmentCard({
-  apt, role, onUpdateStatus, isArchived = false,
+  apt, role, onUpdateStatus, isArchived = false, busy = false,
 }: {
   apt: Appointment
   role: string
   onUpdateStatus: (id: string, status: 'confirmed' | 'cancelled') => void
   isArchived?: boolean
+  busy?: boolean
 }) {
   const start = new Date(apt.starts_at)
   const end = new Date(apt.ends_at)
@@ -215,13 +229,15 @@ function AppointmentCard({
         <div className="flex gap-2 pt-1">
           <button
             onClick={() => onUpdateStatus(apt.id, 'confirmed')}
-            className="flex-1 py-2 text-sm rounded-lg bg-accent-600 text-white hover:bg-accent-700 transition"
+            disabled={busy}
+            className="flex-1 py-2 text-sm rounded-lg bg-accent-600 text-white hover:bg-accent-700 disabled:opacity-50 transition"
           >
             確定する
           </button>
           <button
             onClick={() => onUpdateStatus(apt.id, 'cancelled')}
-            className="flex-1 py-2 text-sm rounded-lg border hover:bg-gray-50 transition"
+            disabled={busy}
+            className="flex-1 py-2 text-sm rounded-lg border hover:bg-gray-50 disabled:opacity-50 transition"
           >
             キャンセル
           </button>
