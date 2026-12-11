@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Windows のシステムファイル・ショートカット
+desktop.ini
+*.lnk
+
+# Claude Code のローカル設定・作業用出力
+.claude/settings.local.json
+/Claude outputs/
