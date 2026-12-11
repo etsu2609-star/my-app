@@ -37,7 +37,7 @@ export default function PublicToggle({ profileId, initialIsPublic }: Props) {
         onClick={toggle}
         disabled={loading}
         className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${
-          isPublic ? 'bg-black' : 'bg-gray-200'
+          isPublic ? 'bg-accent-600' : 'bg-gray-200'
         }`}
       >
         <span

@@ -1,0 +1,9 @@
+@charset "UTF-8";
+.tag {
+    border-radius: 9999px;
+    border: 2px solid #daa376;
+    background-color: #fef3e7;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    color: #333c;
+}

@@ -88,7 +88,7 @@ export default function AppointmentForm({ employeeId, currentUserId, existingSlo
           min={todayString()}
           value={date}
           onChange={(e) => { setDate(e.target.value); setTime('') }}
-          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300"
+          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400"
         />
       </div>
 
@@ -110,7 +110,7 @@ export default function AppointmentForm({ employeeId, currentUserId, existingSlo
                     taken
                       ? 'bg-gray-100 text-gray-300 cursor-not-allowed border-gray-100'
                       : selected
-                      ? 'bg-black text-white border-black'
+                      ? 'bg-accent-600 text-white border-accent-600'
                       : 'hover:border-gray-400'
                   }`}
                 >
@@ -130,7 +130,7 @@ export default function AppointmentForm({ employeeId, currentUserId, existingSlo
           onChange={(e) => setNote(e.target.value)}
           rows={3}
           placeholder="相談内容など"
-          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300 resize-none"
+          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400 resize-none"
         />
       </div>
 
@@ -139,7 +139,7 @@ export default function AppointmentForm({ employeeId, currentUserId, existingSlo
       <button
         type="submit"
         disabled={!date || !time || loading}
-        className="py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 disabled:opacity-30 transition"
+        className="py-3 bg-accent-600 text-white rounded-xl font-medium hover:bg-accent-700 disabled:opacity-30 transition"
       >
         {loading ? '送信中...' : '予約を確定する'}
       </button>

@@ -20,7 +20,7 @@ export default function MenuTabs({ menus }: Props) {
             onClick={() => setActiveTab(tab)}
             className={`px-4 py-1.5 rounded-full text-sm transition ${
               activeTab === tab
-                ? 'bg-black text-white'
+                ? 'bg-accent-600 text-white'
                 : 'border hover:bg-gray-50'
             }`}
           >

@@ -78,7 +78,7 @@ export default function NameForm({ profile, email }: Props) {
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
           placeholder="山田 太郎"
-          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300"
+          className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400"
         />
       </div>
 
@@ -97,7 +97,7 @@ export default function NameForm({ profile, email }: Props) {
       <button
         type="submit"
         disabled={loading || !displayName.trim()}
-        className="py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 disabled:opacity-30 transition"
+        className="py-3 bg-accent-600 text-white rounded-xl font-medium hover:bg-accent-700 disabled:opacity-30 transition"
       >
         {loading ? '保存中...' : saved ? '保存しました ✓' : '保存する'}
       </button>

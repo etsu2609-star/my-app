@@ -148,7 +148,7 @@ export default function TermsPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-semibold text-base border-l-2 border-black pl-3">
+      <h2 className="font-semibold text-base border-l-2 border-accent-500 pl-3">
         {title}
       </h2>
       {children}

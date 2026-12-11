@@ -95,14 +95,14 @@ export default function ChatInput({ onSend, currentUserId }: Props) {
         onKeyDown={handleKeyDown}
         placeholder="メッセージを入力... (Enterで送信)"
         rows={1}
-        className="flex-1 resize-none rounded-xl border px-4 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300 max-h-36 overflow-y-auto"
+        className="flex-1 resize-none rounded-xl border px-4 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400 max-h-36 overflow-y-auto"
       />
 
       {/* 送信ボタン */}
       <button
         onClick={handleSend}
         disabled={!value.trim()}
-        className="shrink-0 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center disabled:opacity-30 hover:bg-gray-800 transition"
+        className="shrink-0 w-10 h-10 rounded-full bg-accent-600 text-white flex items-center justify-center disabled:opacity-30 hover:bg-accent-700 transition"
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path d="M2 14L8 2L14 14L8 11L2 14Z" fill="white"/>

@@ -93,14 +93,14 @@ export default function MenuEditor({ employeeId, initialMenus }: Props) {
     <div
       key={tab}
       className={`flex items-center gap-1 rounded-lg border overflow-hidden text-sm transition ${
-        activeTab === tab ? 'border-black' : ''
+        activeTab === tab ? 'border-accent-500' : ''
       }`}
     >
       <button
         onClick={() => setActiveTab(tab)}
         className={`px-3 py-1.5 transition ${
           activeTab === tab
-            ? 'bg-black text-white'
+            ? 'bg-accent-600 text-white'
             : 'hover:bg-gray-50'
         }`}
       >
@@ -114,7 +114,7 @@ export default function MenuEditor({ employeeId, initialMenus }: Props) {
         }}
         className={`px-2 py-1.5 transition ${
           activeTab === tab
-            ? 'bg-black text-white hover:bg-red-600'
+            ? 'bg-accent-600 text-white hover:bg-red-600'
             : 'hover:bg-red-50 hover:text-red-500'
         }`}
       >
@@ -131,7 +131,7 @@ export default function MenuEditor({ employeeId, initialMenus }: Props) {
       onChange={(e) => setNewTab(e.target.value)}
       onKeyDown={(e) => e.key === 'Enter' && addTab()}
       placeholder="新しいタブ名"
-      className="border rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-gray-300 w-28"
+      className="border rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400 w-28"
     />
     <button
       onClick={addTab}
@@ -154,7 +154,7 @@ export default function MenuEditor({ employeeId, initialMenus }: Props) {
                     value={menu.name}
                     onChange={(e) => updateMenu(menu.id, 'name', e.target.value)}
                     placeholder="メニュー名"
-                    className="flex-1 border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300"
+                    className="flex-1 border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400"
                   />
                   <div className="flex items-center gap-1 border rounded-lg px-3 py-2 text-sm w-32">
                     <input
@@ -172,7 +172,7 @@ export default function MenuEditor({ employeeId, initialMenus }: Props) {
                   onChange={(e) => updateMenu(menu.id, 'description', e.target.value)}
                   placeholder="説明"
                   rows={2}
-                  className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-300 resize-none"
+                  className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400 resize-none"
                 />
                 <div className="flex justify-between">
                   <button
@@ -184,7 +184,7 @@ export default function MenuEditor({ employeeId, initialMenus }: Props) {
                   <button
                     onClick={() => saveMenu(menu)}
                     disabled={saving === menu.id}
-                    className="text-xs px-3 py-1.5 bg-black text-white rounded-lg hover:bg-gray-800 disabled:opacity-40 transition"
+                    className="text-xs px-3 py-1.5 bg-accent-600 text-white rounded-lg hover:bg-accent-700 disabled:opacity-40 transition"
                   >
                     {saving === menu.id ? '保存中...' : '保存'}
                   </button>

@@ -67,7 +67,7 @@ export default function AppointmentList({ upcoming, archived, role }: Props) {
             onClick={() => setShowArchive(tab === 'archived')}
             className={`flex-1 py-2 transition ${
               (tab === 'archived') === showArchive
-                ? 'bg-black text-white'
+                ? 'bg-accent-600 text-white'
                 : 'hover:bg-gray-50'
             }`}
           >
@@ -215,7 +215,7 @@ function AppointmentCard({
         <div className="flex gap-2 pt-1">
           <button
             onClick={() => onUpdateStatus(apt.id, 'confirmed')}
-            className="flex-1 py-2 text-sm rounded-lg bg-black text-white hover:bg-gray-800 transition"
+            className="flex-1 py-2 text-sm rounded-lg bg-accent-600 text-white hover:bg-accent-700 transition"
           >
             確定する
           </button>

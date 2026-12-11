@@ -82,7 +82,7 @@ if (currentUserId === employee.id) {
   <div className="flex flex-col sm:flex-row gap-3">
     <button
       onClick={startChat}
-      className="flex-1 py-3 px-6 rounded-xl font-medium border-2 border-black bg-black text-white hover:bg-gray-800 transition"
+      className="flex-1 py-3 px-6 rounded-xl font-medium border-2 border-accent-600 bg-accent-600 text-white hover:bg-accent-700 hover:border-accent-700 transition"
     >
       メッセージを送る
     </button>

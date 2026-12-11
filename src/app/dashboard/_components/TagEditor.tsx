@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { Tag } from '@/types'
+import styles from "./TagEditor.module.css";
 
 type Props = {
   profileId: string
@@ -74,14 +75,14 @@ export default function TagEditor({ profileId, initialTags, allTags }: Props) {
       <label className="text-sm font-medium text-gray-600">タグ</label>
 
       {/* 選択済みタグ */}
-      <div className="flex flex-wrap gap-2 min-h-[32px]">
+      <div className="flex items-center gap-1.5 px-3 py-1 bg-gray-100 rounded-full text-sm">
         {selectedTags.length === 0 ? (
           <p className="text-sm text-gray-400">タグが設定されていません</p>
         ) : (
           selectedTags.map((tag) => (
             <span
               key={tag.id}
-              className="flex items-center gap-1.5 px-3 py-1 bg-gray-100 rounded-full text-sm"
+              className={`tag ${styles["tag"]}`}
             >
               {tag.name}
               <button
@@ -118,7 +119,7 @@ export default function TagEditor({ profileId, initialTags, allTags }: Props) {
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
                   placeholder="タグを絞り込む..."
-                  className="w-full px-3 py-1.5 text-sm border rounded-lg outline-none focus:ring-1 focus:ring-gray-300"
+                  className="w-full px-3 py-1.5 text-sm border rounded-lg outline-none focus:ring-1 focus:ring-accent-300 focus:border-accent-400"
                   autoFocus
                 />
               </div>
@@ -134,13 +135,13 @@ export default function TagEditor({ profileId, initialTags, allTags }: Props) {
                         type="button"
                         onClick={() => toggle(tag)}
                         className={`w-full text-left px-4 py-2 text-sm flex items-center justify-between transition ${
-                          selected ? 'bg-gray-50 font-medium' : 'hover:bg-gray-50'
+                          selected ? 'bg-accent-50 text-accent-800 font-medium' : 'hover:bg-gray-50'
                         }`}
                       >
                         {tag.name}
                         {selected && (
                           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                            <path d="M2 7L5.5 10.5L12 3.5" stroke="black" strokeWidth="1.5" strokeLinecap="round"/>
+                            <path d="M2 7L5.5 10.5L12 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
                           </svg>
                         )}
                       </button>
@@ -156,7 +157,7 @@ export default function TagEditor({ profileId, initialTags, allTags }: Props) {
           type="button"
           onClick={save}
           disabled={saving}
-          className="px-5 py-2 bg-black text-white rounded-xl text-sm font-medium hover:bg-gray-800 disabled:opacity-30 transition"
+          className="px-5 py-2 bg-accent-600 text-white rounded-xl text-sm font-medium hover:bg-accent-700 disabled:opacity-30 transition"
         >
           {saving ? '保存中...' : saved ? '保存しました ✓' : 'タグを保存'}
         </button>

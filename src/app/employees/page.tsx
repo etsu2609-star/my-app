@@ -91,33 +91,37 @@ export default async function EmployeesPage({ searchParams }: Props) {
     .order('name')
 
   return (
-    <main className="max-w-5xl mx-auto px-6 py-16">
-      <h1 className="text-2xl font-medium mb-2">セラピスト一覧</h1>
-      <p className="text-gray-500 mb-8">お気軽にご連絡ください</p>
+    <div className="min-h-[calc(100vh-57px)] bg-gray-200">
+      <main className="max-w-5xl mx-auto px-6 py-16">
+        <div className="bg-background rounded-2xl shadow-sm p-6 sm:p-8">
+          <h1 className="text-2xl font-medium mb-2">セラピスト一覧</h1>
+          <p className="text-gray-500 mb-8">お気軽にご連絡ください</p>
 
-      <SearchBar
-        initialQ={q ?? ''}
-        initialTags={selectedTags}
-        allTags={allTags ?? []}
-      />
+          <SearchBar
+            initialQ={q ?? ''}
+            initialTags={selectedTags}
+            allTags={allTags ?? []}
+          />
 
-      {employees.length === 0 ? (
-        <div className="mt-10 py-16 text-center border border-dashed rounded-xl">
-          <p className="text-gray-400 text-sm">該当するスタッフが見つかりませんでした</p>
-          {(q || selectedTags.length > 0) && (
-            <p className="text-gray-400 text-xs mt-2">
-              検索条件を変えてお試しください
-            </p>
+          {employees.length === 0 ? (
+            <div className="mt-10 py-16 text-center border border-dashed rounded-xl">
+              <p className="text-gray-400 text-sm">該当するスタッフが見つかりませんでした</p>
+              {(q || selectedTags.length > 0) && (
+                <p className="text-gray-400 text-xs mt-2">
+                  検索条件を変えてお試しください
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-8">
+              {employees.map((emp: Profile) => (
+                <EmployeeCard key={emp.id} employee={emp} />
+              ))}
+            </div>
           )}
         </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-8">
-          {employees.map((emp: Profile) => (
-            <EmployeeCard key={emp.id} employee={emp} />
-          ))}
-        </div>
-      )}
-    </main>
+      </main>
+    </div>
   )
 }
 
