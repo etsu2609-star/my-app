@@ -349,6 +349,28 @@ export default function RecruitPage() {
         </div>
       </section>
 
+      {/* ===== 契約セラピスト募集への導線 ===== */}
+      <section className="px-5 sm:px-10 lg:px-20 pb-12 lg:pb-16">
+        <div className="max-w-[880px] mx-auto rounded-3xl bg-accent-50 px-6 py-7 lg:px-12 lg:py-10 flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-10">
+          <div className="flex flex-col gap-2 flex-1">
+            <span className="text-xs tracking-[0.18em] font-bold text-accent-700">PARTNER THERAPIST</span>
+            <p className={`${mincho.className} font-bold text-xl lg:text-2xl leading-normal`}>
+              集客や送迎は、運営にまかせたい方へ。
+            </p>
+            <p className="text-[13px] lg:text-sm leading-[1.9] text-gray-600">
+              運営と業務委託契約を結ぶ「契約セラピスト」も募集中です。お客様のご紹介・送迎・研修つき。
+            </p>
+          </div>
+          <Link
+            href="/recruit/partner"
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full border border-accent-500 text-accent-700 font-bold text-sm hover:bg-accent-500 hover:text-white transition"
+          >
+            契約セラピストについて
+            <ArrowIcon />
+          </Link>
+        </div>
+      </section>
+
       {/* ===== よくある質問 ===== */}
       <section id="faq" className="px-5 sm:px-10 lg:px-20 pt-6 lg:pt-10 pb-18 lg:pb-30">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-3 gap-7 lg:gap-16">

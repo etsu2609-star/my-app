@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { STREAMING_OPTIONS, type PartnerApplication } from './partnerApplication'
 
 type AppointmentMailProps = {
   to: string
@@ -76,6 +77,44 @@ export async function sendAppointmentConfirmedMail(props: AppointmentMailProps) 
     to: props.to,
     subject: '予約が確定しました',
     html: buildAppointmentConfirmedHtml(props),
+  })
+  if (error) throw new Error(`メール送信に失敗しました: ${error.message}`)
+}
+
+export function buildPartnerApplicationHtml(app: PartnerApplication): string {
+  const rows: [string, string][] = [
+    ['お名前', app.name],
+    ['年齢', `${app.age}歳`],
+    ['メールアドレス', app.email],
+    ['電話番号', app.phone],
+    ['活動希望エリア', app.area || '（未入力）'],
+    ['セラピスト歴', app.experience || '（未入力）'],
+    ['配信について', STREAMING_OPTIONS[app.streaming]],
+  ]
+  const message = app.message
+    ? escapeHtml(app.message).replace(/\r?\n/g, '<br>')
+    : '（未入力）'
+
+  return `
+      <p>業務委託（契約セラピスト）の応募がありました。</p>
+      <table>
+        ${rows.map(([k, v]) => `<tr><td>${k}</td><td>${escapeHtml(v)}</td></tr>`).join('\n        ')}
+        <tr><td>自己PR・ご質問</td><td>${message}</td></tr>
+      </table>
+    `
+}
+
+// 応募内容を運営宛てに送る。返信は応募者へ直接届くよう replyTo を設定する。
+export async function sendPartnerApplicationMail(app: PartnerApplication) {
+  const to = process.env.RECRUIT_NOTIFY_EMAIL
+  if (!to) throw new Error('RECRUIT_NOTIFY_EMAIL が設定されていません')
+
+  const { error } = await getResend().emails.send({
+    from: getFromAddress(),
+    to,
+    replyTo: app.email,
+    subject: `【業務委託応募】${app.name} 様`,
+    html: buildPartnerApplicationHtml(app),
   })
   if (error) throw new Error(`メール送信に失敗しました: ${error.message}`)
 }

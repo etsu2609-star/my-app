@@ -43,6 +43,7 @@ export default function RootLayout({
     <p>© 2025 Therapist Link</p>
     <div className="flex gap-6">
       <Link href="/recruit" className="hover:text-black transition">セラピスト募集</Link>
+      <Link href="/recruit/partner" className="hover:text-black transition">契約セラピスト募集</Link>
       <Link href="/terms" className="hover:text-black transition">利用規約</Link>
     </div>
   </div>
